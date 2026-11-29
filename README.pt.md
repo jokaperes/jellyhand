@@ -95,6 +95,14 @@ Salva a legenda ativa como **`<video>.<iso>.ass`** (ex.: `.por.ass` para
 português, `.eng.ass` para inglês) para o Jellyfin selecionar o idioma
 automaticamente. O SRT limpo fica arquivado como
 `<video>.<iso>.srt.original-before-onepace-style`, permitindo reversão.
+Também grava uma cópia simples `<video>.<iso>.default.srt`, para que clientes
+que não renderizam ASS (Android TV 0.19.x, Tizen, navegadores) usem essa em vez
+de forçar transcodificação com legenda queimada.
+
+Uma legenda com rótulo, como `<video>.Português One Pace.por.default.ass` ou
+`<video>.Inglês One Pace.eng.ass` (`<video>.<rótulo>.<iso>[.default].ass`; o
+rótulo é o nome da faixa no Jellyfin), conta como idioma já presente: `fetchsub`
+e `postdl` pulam o arquivo em vez de criar duplicata.
 
 Ordem dos provedores, parando no primeiro acerto confiável:
 

@@ -115,6 +115,14 @@ It saves the active sidecar as **`<video>.<iso>.ass`** (e.g. `.eng.ass` for
 English, `.spa.ass` for Spanish, `.por.ass` for Portuguese) so Jellyfin
 auto-selects the language. The cleaned source is archived as
 `<video>.<iso>.srt.original-before-onepace-style` for reversibility.
+It also writes a plain `<video>.<iso>.default.srt` copy, so clients that cannot
+render ASS (Android TV 0.19.x, Tizen, browsers) pick that instead of forcing a
+burn-in transcode.
+
+A labelled sidecar such as `<video>.Português One Pace.por.default.ass` or
+`<video>.Inglês One Pace.eng.ass` (`<video>.<label>.<iso>[.default].ass`; the
+label is what Jellyfin shows as the track name) counts as already having the
+language: `fetchsub` and `postdl` skip the file instead of adding a duplicate.
 
 Provider order, stopping at the first confident match:
 

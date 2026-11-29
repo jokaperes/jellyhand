@@ -24,7 +24,10 @@ repo root. Deploy them to `/usr/local/bin/`.
    ISO-639-2 code; it ignores `.pt-br`/`.pt-BR`/`.pb`. `fetchsub` derives this
    from `SUB_LANG` (default `en` → `eng`) and archives the cleaned source as
    `.srt.original-before-onepace-style`. A cleaned `.srt` may remain active
-   only as a fail-safe when ASS conversion fails.
+   only as a fail-safe when ASS conversion fails. A plain `<video>.<iso>.default.srt`
+   copy is written too, for clients that cannot render ASS. A labelled sidecar
+   `<video>.<label>.<iso>[.default].ass` (e.g. `Português One Pace`) counts as
+   already present; never add a second subtitle of the same language next to it.
 3. **Do not seed / do not open inbound ports** if the host owner runs privacy-
    first (firewalled, VPN-only). Lock the qBittorrent + Jellyfin APIs to
    localhost or the private network.
