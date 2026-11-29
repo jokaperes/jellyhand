@@ -539,7 +539,11 @@ def try_subdl(key, video, imdb=None):
 
 def fetch_for(os_key, subdl_key, video, imdb=None):
     base = os.path.splitext(video)[0]
-    for ext in (f".{SIDECAR_ISO}.srt", f".{SIDECAR_ISO}.ass"):
+    # Labelled One Pace sidecars ("<video>.<label>.<iso>[.default].ass") count too.
+    labelled = {"por": ["Português One Pace"], "eng": ["Inglês One Pace"]}.get(SIDECAR_ISO, [])
+    for ext in [f".{SIDECAR_ISO}.srt", f".{SIDECAR_ISO}.ass"] + [
+        f".{label}.{SIDECAR_ISO}{flag}.ass" for label in labelled for flag in ("", ".default")
+    ]:
         if os.path.exists(base + ext):
             log(f"  already has {base + ext}, skipping")
             return

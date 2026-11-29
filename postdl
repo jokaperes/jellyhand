@@ -103,7 +103,11 @@ if [ -f "${CONTENT}" ]; then
   for ext in "${SUB_ISO}.srt" "${SUB_ISO}.ass"; do
     [ -f "${BASE}.${ext}" ] && HAVE_SUB=1
   done
-elif find "${CONTENT:-$SAVE}" \( -iname "*.${SUB_ISO}.srt" -o -iname "*.${SUB_ISO}.ass" \) 2>/dev/null | grep -q .; then
+  # Labelled One Pace sidecars: "<video>.<label>.<iso>[.default].ass"
+  for f in "${BASE}".*."${SUB_ISO}".ass "${BASE}".*."${SUB_ISO}".default.ass; do
+    [ -f "$f" ] && HAVE_SUB=1
+  done
+elif find "${CONTENT:-$SAVE}" \( -iname "*.${SUB_ISO}.srt" -o -iname "*.${SUB_ISO}.ass" -o -iname "*.${SUB_ISO}.default.ass" \) 2>/dev/null | grep -q .; then
   HAVE_SUB=1
 fi
 # Notification wording (SUB_LABEL is resolved above; defaults to PT-BR).
