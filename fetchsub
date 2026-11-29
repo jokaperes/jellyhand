@@ -24,7 +24,7 @@ Usage:
                                         # IMDb id for TV, or the movie's id
   SUB_LANG=en fetchsub <video-file>     # fetch a different language
 """
-import os, sys, re, json, struct, time, io, zipfile, subprocess
+import os, sys, re, json, struct, time, io, zipfile, shutil, subprocess
 import urllib.request, urllib.parse, urllib.error
 
 OS_API = "https://api.opensubtitles.com/api/v1"
@@ -238,6 +238,15 @@ def style_srt(srt_path):
         if completed.stdout.strip():
             log(f"  styled: {completed.stdout.strip()}")
         os.chmod(ass_path, 0o664)
+        # Emit a plain SRT sidecar flagged as default, so clients that cannot
+        # render ASS (Android TV 0.19.x, Tizen, browsers) never force a
+        # burn-in transcode; libass clients still get the styled .ass above.
+        default_path = srt_path[: -len(".srt")] + ".default.srt"
+        try:
+            shutil.copyfile(srt_path, default_path)
+            os.chmod(default_path, 0o664)
+        except OSError as exc:
+            log(f"  default-srt warning: {exc}")
         if os.path.exists(backup_path):
             with open(srt_path, "rb") as current, open(backup_path, "rb") as prior:
                 same_source = current.read() == prior.read()
