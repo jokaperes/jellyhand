@@ -62,9 +62,22 @@ case "$CATEGORY" in
     ;;
 esac
 
-# 2) Tell Jellyfin to rescan so the new media + sidecar show up
+# 2) Tell Jellyfin to rescan so the new media + sidecar show up.
+#    JELLYFIN_REFRESH=targeted reports only the new path; anything else, or a
+#    failed targeted request, scans every library.
+refresh_path() {
+  local target="${CONTENT:-$SAVE}" body
+  [ -n "$target" ] || return 1
+  body=$(TARGET="$target" python3 -c 'import json, os
+print(json.dumps({"Updates": [{"Path": os.environ["TARGET"], "UpdateType": "Created"}]}))') || return 1
+  /usr/bin/curl -sf -X POST -H "Content-Type: application/json" -d "$body" \
+    "${JELLYFIN_URL}/Library/Media/Updated?ApiKey=${JELLYFIN_KEY}" >/dev/null 2>&1
+}
+
 if [ -n "$JELLYFIN_KEY" ]; then
-  if /usr/bin/curl -sf -X POST \
+  if [ "${JELLYFIN_REFRESH:-full}" = "targeted" ] && refresh_path; then
+    :
+  elif /usr/bin/curl -sf -X POST \
     "${JELLYFIN_URL}/Library/Refresh?ApiKey=${JELLYFIN_KEY}" >/dev/null 2>&1; then
     :
   else
