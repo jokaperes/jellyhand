@@ -38,6 +38,13 @@ LOG_FILE = os.environ.get(
 PROJECT_LOG = os.environ.get(
     "PROJECT_LOG", os.path.expanduser("~/.config/mediaserver/mediaserver.log"))
 VIDEO_EXT = {".mkv", ".mp4", ".avi", ".m4v", ".mov", ".webm", ".ts"}
+# Bonus material that subtitle providers don't index: Jellyfin's extras folder
+# names, plus "sample" clips. Skipped when walking a folder; a file passed
+# directly is always processed.
+EXTRAS_DIRS = {"extras", "featurettes", "behind the scenes", "deleted scenes",
+               "interviews", "scenes", "sample", "samples", "shorts", "trailers",
+               "clips"}
+SAMPLE_RE = re.compile(r"(^|[ ._-])sample$", re.I)
 STYLE_CONVERTER = os.environ.get(
     "SUB_STYLE_CONVERTER", "/usr/local/bin/restyle-srt-to-onepace-ass")
 
@@ -571,9 +578,11 @@ def collect(path):
     if os.path.isfile(path):
         return [path] if os.path.splitext(path)[1].lower() in VIDEO_EXT else []
     vids = []
-    for root, _, files in os.walk(path):
+    for root, dirs, files in os.walk(path):
+        dirs[:] = [d for d in dirs if d.lower() not in EXTRAS_DIRS]
         for fn in files:
-            if os.path.splitext(fn)[1].lower() in VIDEO_EXT:
+            stem, ext = os.path.splitext(fn)
+            if ext.lower() in VIDEO_EXT and not SAMPLE_RE.search(stem):
                 vids.append(os.path.join(root, fn))
     return sorted(vids)
 
