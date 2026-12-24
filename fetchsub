@@ -411,19 +411,16 @@ def try_opensubtitles(key, video, imdb=None):
             if pick:
                 return _os_download(key, pick, video)
 
-    # 3) text query, progressively relaxed (last resort)
-    base = {"query": info["title"]}
+    # 3) text query (last resort). One request, filtered twice: first with the
+    #    year within +-1, then ignoring the year on the result.
+    params = {"query": info["title"], "languages": OS_LANGS_STR}
     if info["season"]:
-        base.update(season_number=info["season"], episode_number=info["episode"])
+        params.update(season_number=info["season"], episode_number=info["episode"])
     elif info["year"]:
-        base["year"] = info["year"]
+        params["year"] = info["year"]
 
-    passes = [
-        ("strict",  dict(base, languages=OS_LANGS_STR), 1),
-        ("no-year", dict(base, languages=OS_LANGS_STR), None),
-    ]
-    for label, params, tol in passes:
-        res = os_get(key, params)
+    res = os_get(key, params)
+    for label, tol in (("strict", 1), ("no-year", None)):
         filt = [x for x in res if title_matches(x, info["title"], info["year"], tol)]
         log(f"  os query [{label}]: {len(res)} raw -> {len(filt)} after filter")
         if filt:
