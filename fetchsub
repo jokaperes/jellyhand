@@ -88,9 +88,19 @@ SUBDL_LANGS = _SUBDL_BROAD if SUB_LANG_FALLBACK else _SUBDL_EXACT
 OS_ACCEPT = {c.replace("_", "-") for c in OS_QUERY_LANGS}
 
 
+def stdout_is_log():
+    """True when stdout already goes to LOG_FILE (postdl redirects it there)."""
+    try:
+        return os.path.samestat(os.fstat(sys.stdout.fileno()), os.stat(LOG_FILE))
+    except (AttributeError, OSError, ValueError):
+        return False
+
+
 def log(msg):
     line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}"
     print(line, flush=True)
+    if stdout_is_log():
+        return
     try:
         with open(LOG_FILE, "a") as f:
             f.write(line + "\n")
